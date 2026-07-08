@@ -1,26 +1,28 @@
-name: Publish to Comfy Registry
-
-# Publishes the node pack to the ComfyUI Registry when a GitHub Release is
-# published. Registry versions are immutable and must be valid semver — bump the
-# version in pyproject.toml + __init__.py before tagging a release.
-#
-# Requires a repository secret named REGISTRY_ACCESS_TOKEN (the Comfy Registry
-# *publisher* token — NOT a Comfy account/API key, and NOT stored in the repo).
-# See PUBLISH_CHECKLIST.md.
-
+name: Publish to Comfy registry
 on:
-  release:
-    types: [published]
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+    paths:
+      - "pyproject.toml"
 
 permissions:
-  contents: read
+  issues: write
 
 jobs:
   publish-node:
+    name: Publish Custom Node to registry
     runs-on: ubuntu-latest
+    if: ${{ github.repository_owner == 'numonic-labs' }}
     steps:
-      - uses: actions/checkout@v4
-      - name: Publish custom node
-        uses: Comfy-Org/publish-node-action@main
+      - name: Check out code
+        uses: actions/checkout@v4
         with:
+          submodules: true
+      - name: Publish Custom Node
+        uses: Comfy-Org/publish-node-action@v1
+        with:
+          ## Add your own personal access token to your Github Repository secrets and reference it here.
           personal_access_token: ${{ secrets.REGISTRY_ACCESS_TOKEN }}
